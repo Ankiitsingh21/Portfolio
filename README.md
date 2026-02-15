@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio Website with Admin Dashboard
+
+This is a modern, responsive, and fully dynamic portfolio website built with **Next.js**, **Tailwind CSS**, and **MongoDB**. It features a comprehensive admin dashboard to manage all content (projects, skills, platforms, etc.) without touching the code.
+
+## Key Features
+
+- **Dynamic Content**: All data (projects, skills, platforms, personal info) is fetched from MongoDB.
+- **Admin Dashboard**: Secure `/admin` panel to add/edit/delete content.
+- **Live Coding Stats**: Automatically fetches LeetCode, Codeforces, and GitHub stats.
+  - **Fallback Logic**: If an API fails, it gracefully falls back to a manual count set in the admin panel.
+- **Responsive Design**: Optimized for mobile, tablet, and desktop.
+- **Smooth Animations**: Powered by **Framer Motion** for a premium feel.
+- **Dark Mode**: sleek dark theme by default.
+
+## Tech Stack
+
+- **Frontend**: Next.js 15+ (App Router), React, TypeScript, Tailwind CSS
+- **Backend**: API Routes (Next.js), MongoDB (Mongoose)
+- **Database**: MongoDB Atlas
+- **Animations**: Framer Motion
+- **Icons**: Lucide React
 
 ## Getting Started
 
-First, run the development server:
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/your-username/portfolio.git
+cd portfolio
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Environment Setup
+
+Create a `.env.local` file in the root directory and add the following:
+
+```env
+MONGODB_URI=your_mongodb_connection_string
+ADMIN_PASSWORD="YourSecurePassword"
+```
+
+> **Note**: For `MONGODB_URI`, ensure you use the standard connection string format if your network blocks SRV DNS lookups.
+
+### 4. Seed the Database (Optional)
+
+If starting fresh, run the seed script to populate initial data:
+
+```bash
+# Using curl or Postman
+POST http://localhost:3000/api/seed
+```
+
+### 5. Run Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit [http://localhost:3000](http://localhost:3000) for the portfolio and [http://localhost:3000/admin](http://localhost:3000/admin) for the dashboard.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Refer to [DEPLOYMENT.md](./DEPLOYMENT.md) for detailed instructions on deploying to **Vercel**.
 
-## Learn More
+## Admin Panel Features
 
-To learn more about Next.js, take a look at the following resources:
+- **Projects**: Add new projects with live/repo links and tags.
+- **Platforms**: Manage coding profiles (LeetCode, GFG, etc.). Set manual counts for platforms without public APIs.
+- **Skills**: Add skills with categories (Language, Framework, Database, etc.).
+- **Profile**: Update personal info (Name, Headline, About, Social Links).
+- **Settings**: Change the admin password.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Verification Checklist
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- [x] Build passes (`npm run build`)
+- [x] Database connects and seeds correctly
+- [x] All API routes functional
+- [x] Admin dashboard UI/UX optimized
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built with ❤️ by [Ankit Singh](https://github.com/Ankiitsingh21)
