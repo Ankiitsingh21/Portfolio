@@ -24,11 +24,10 @@ export default function Navbar() {
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.5 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-background/80 backdrop-blur-lg border-b border-border shadow-sm"
-          : "bg-transparent"
-      }`}
+      className={`fixed top-0 left-0 right-0 z-[999] transition-all duration-300 ${scrolled || menuOpen
+        ? "bg-background/80 backdrop-blur-lg border-b border-border shadow-sm"
+        : "bg-transparent"
+        }`}
     >
       <nav className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
         <a
@@ -56,7 +55,7 @@ export default function Navbar() {
           {mounted && (
             <button
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="p-2 rounded-full bg-muted hover:bg-border transition-colors"
+              className="p-2 rounded-full bg-muted hover:bg-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
               aria-label="Toggle theme"
             >
               <AnimatePresence mode="wait">
@@ -87,10 +86,10 @@ export default function Navbar() {
 
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden p-2 rounded-full bg-muted hover:bg-border transition-colors"
+            className="md:hidden p-2 rounded-full bg-muted hover:bg-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
             aria-label="Toggle menu"
           >
-            {menuOpen ? <X size={18} /> : <Menu size={18} />}
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </nav>
@@ -99,17 +98,17 @@ export default function Navbar() {
         {menuOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
+            animate={{ opacity: 1, height: "100vh" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden overflow-hidden bg-background/95 backdrop-blur-lg border-b border-border"
+            className="md:hidden fixed inset-0 top-[60px] bg-background z-50 overflow-y-auto"
           >
-            <ul className="flex flex-col items-center gap-4 py-6">
+            <ul className="flex flex-col items-center justify-center gap-8 h-full py-6 pb-20">
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
-                    className="text-base font-medium text-muted-foreground hover:text-foreground transition-colors"
+                    className="text-2xl font-medium text-muted-foreground hover:text-foreground transition-colors"
                   >
                     {link.label}
                   </a>
