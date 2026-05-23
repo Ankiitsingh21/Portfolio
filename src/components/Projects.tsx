@@ -1,17 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { ExternalLink, Github } from "lucide-react";
 import SectionHeading from "./SectionHeading";
+import type { ProjectData } from "@/lib/data";
 
-interface Project {
-  _id: string;
-  title: string;
-  description: string;
-  liveUrl: string;
-  repoUrl: string;
-  tags: string[];
+interface ProjectsProps {
+  projects: ProjectData[];
 }
 
 const container = {
@@ -24,7 +19,7 @@ const item = {
   show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
 };
 
-function ProjectCard({ project }: { project: Project }) {
+function ProjectCard({ project }: { project: ProjectData }) {
   return (
     <motion.div
       variants={item}
@@ -77,16 +72,7 @@ function ProjectCard({ project }: { project: Project }) {
   );
 }
 
-export default function Projects() {
-  const [projects, setProjects] = useState<Project[]>([]);
-
-  useEffect(() => {
-    fetch("/api/projects")
-      .then((r) => r.json())
-      .then(setProjects)
-      .catch(() => {});
-  }, []);
-
+export default function Projects({ projects }: ProjectsProps) {
   if (projects.length === 0) return null;
 
   return (

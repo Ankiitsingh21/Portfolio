@@ -1,16 +1,13 @@
 "use client";
 
 import { motion, useInView } from "framer-motion";
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useRef, useEffect, useState } from "react";
 import { Code2, ExternalLink } from "lucide-react";
 import SectionHeading from "./SectionHeading";
+import type { PlatformData } from "@/lib/data";
 
-interface Platform {
-  _id: string;
-  name: string;
-  username: string;
-  profileUrl: string;
-  manualCount: number;
+interface DsaStatsProps {
+  platforms: PlatformData[];
 }
 
 interface DetailedStats {
@@ -27,11 +24,6 @@ const apiPlatforms = [
   "codechef",
   "atcoder",
 ];
-
-function formatCount(n: number): string {
-  if (n <= 1) return "0";
-  return `${n - 1}+`;
-}
 
 function AnimatedCounter({
   value,
@@ -91,49 +83,60 @@ function PlatformCard({
   platform,
   delay,
 }: {
-  platform: Platform;
+  platform: PlatformData;
   delay: number;
 }) {
-  const [count, setCount] = useState<number | null>(null);
-  const [detailed, setDetailed] = useState<DetailedStats | null>(null);
-  const [loading, setLoading] = useState(false);
-
   const platformKey = platform.name.toLowerCase().replace(/\s+/g, "");
   const hasApi = apiPlatforms.includes(platformKey);
   const isLeetCode = platformKey === "leetcode";
 
-  const fetchStats = useCallback(async () => {
-    if (!hasApi) return;
-    setLoading(true);
-    try {
-      if (isLeetCode) {
-        const res = await fetch(
-          `/api/stats?platform=leetcode&username=${platform.username}&detailed=true`,
-        );
-        const data = await res.json();
-        setDetailed(data);
-        setCount(data.totalSolved);
-      } else {
-        const res = await fetch(
-          `/api/stats?platform=${platformKey}&username=${platform.username}`,
-        );
-        const data = await res.json();
-        setCount(data.totalSolved);
-      }
-    } catch {
-      setCount(0);
-    } finally {
-      setLoading(false);
-    }
-  }, [hasApi, isLeetCode, platform.username, platformKey]);
+  const [loading, setLoading] = useState(hasApi);
+  const [count, setCount] = useState<number | null>(null);
+  const [detailed, setDetailed] = useState<DetailedStats | null>(null);
 
   useEffect(() => {
-    fetchStats();
-  }, [fetchStats]);
+    if (!hasApi) return;
+
+    // cancelled flag prevents setState after unmount
+    let cancelled = false;
+
+    async function run() {
+      try {
+        if (isLeetCode) {
+          const res = await fetch(
+            `/api/stats?platform=leetcode&username=${platform.username}&detailed=true`,
+          );
+          const data: DetailedStats = await res.json();
+          if (!cancelled) {
+            setDetailed(data);
+            setCount(data.totalSolved);
+          }
+        } else {
+          const res = await fetch(
+            `/api/stats?platform=${platformKey}&username=${platform.username}`,
+          );
+          const data: { totalSolved: number } = await res.json();
+          if (!cancelled) setCount(data.totalSolved);
+        }
+      } catch {
+        if (!cancelled) setCount(0);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    run();
+
+    return () => {
+      cancelled = true;
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Empty deps: platform data comes from SSR props and never changes after mount.
+  // Adding platform fields would re-fetch on every render with no benefit.
 
   const apiCount = hasApi ? (count ?? 0) : 0;
   const displayCount = apiCount > 0 ? apiCount : platform.manualCount;
-  const displayText = formatCount(displayCount);
   const showDifficulty =
     isLeetCode && detailed && detailed.totalSolved > 0 && detailed.easy > 0;
 
@@ -198,19 +201,8 @@ function PlatformCard({
   );
 }
 
-export default function DsaStats() {
-  const [platforms, setPlatforms] = useState<Platform[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch("/api/platforms")
-      .then((r) => r.json())
-      .then(setPlatforms)
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
-
-  if (loading || platforms.length === 0) return null;
+export default function DsaStats({ platforms }: DsaStatsProps) {
+  if (platforms.length === 0) return null;
 
   return (
     <section id="problem-solving" className="py-24 px-6">

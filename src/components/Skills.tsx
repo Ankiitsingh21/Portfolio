@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import SectionHeading from "./SectionHeading";
+import type { SkillData } from "@/lib/data";
 
-interface SkillItem {
-  _id: string;
-  name: string;
-  category: string;
+interface SkillsProps {
+  skills: SkillData[];
 }
 
 const categoryColors: Record<string, string> = {
@@ -34,16 +32,7 @@ const item = {
   show: { opacity: 1, scale: 1 },
 };
 
-export default function Skills() {
-  const [skills, setSkills] = useState<SkillItem[]>([]);
-
-  useEffect(() => {
-    fetch("/api/skills")
-      .then((r) => r.json())
-      .then(setSkills)
-      .catch(() => {});
-  }, []);
-
+export default function Skills({ skills }: SkillsProps) {
   if (skills.length === 0) return null;
 
   const categories = [...new Set(skills.map((s) => s.category))];

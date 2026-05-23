@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, startTransition } from "react";
 import { useTheme } from "next-themes";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sun, Moon, Menu, X } from "lucide-react";
-import { navLinks } from "@/lib/data";
+import Link from "next/link";
+import { navLinks } from "@/lib/Nav";
 
 export default function Navbar() {
   const [mounted, setMounted] = useState(false);
@@ -12,8 +13,15 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const { theme, setTheme } = useTheme();
 
+  // Separate effect for mounting — startTransition tells React this setState
+  // is a non-urgent background update, not a synchronous cascading render.
   useEffect(() => {
-    setMounted(true);
+    startTransition(() => setMounted(true));
+  }, []);
+
+  // Separate effect for the scroll listener — setScrolled runs inside an
+  // event callback so it's already async and doesn't need startTransition.
+  useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
@@ -24,18 +32,19 @@ export default function Navbar() {
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.5 }}
-      className={`fixed top-0 left-0 right-0 z-[999] transition-all duration-300 ${scrolled || menuOpen
-        ? "bg-background/80 backdrop-blur-lg border-b border-border shadow-sm"
-        : "bg-transparent"
-        }`}
+      className={`fixed top-0 left-0 right-0 z-[999] transition-all duration-300 ${
+        scrolled || menuOpen
+          ? "bg-background/80 backdrop-blur-lg border-b border-border shadow-sm"
+          : "bg-transparent"
+      }`}
     >
       <nav className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-        <a
+        <Link
           href="/"
           className="text-xl font-bold tracking-tight hover:text-accent transition-colors"
         >
           AS<span className="text-accent">.</span>
-        </a>
+        </Link>
 
         <ul className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
